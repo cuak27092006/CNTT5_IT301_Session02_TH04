@@ -1,0 +1,101 @@
+from doanh_so import (make_staff, format_staff, add_sales, remove_staff, ranking, best_and_worst,
+                      count_kpi, average_sales)
+
+EMPTY = "Chưa có nhân viên nào."
+
+
+def show_menu():
+    print("\n===== TGDĐ QUẬN 7 - DOANH SỐ THÁNG =====")
+    print("1. Xem bảng doanh số")
+    print("2. Cập nhật nhân viên")
+    print("3. Cao nhất và thấp nhất")
+    print("4. Thống kê")
+    print("5. Thoát")
+
+
+def print_rows(rows):
+    i = 1
+    for s in rows:
+        print(f"{i}. {format_staff(s)}")
+        i += 1
+
+
+def view_menu(staff):
+    if not staff:
+        print(EMPTY)
+        return
+    print("1. Theo thứ tự trong bảng  2. Xếp hạng doanh số")
+    sub = input("Chọn cách xem: ").strip()
+    if sub == "1":
+        print_rows(staff)
+    elif sub == "2":
+        print_rows(ranking(staff))
+    else:
+        print("Lựa chọn không hợp lệ.")
+
+
+def update_menu(staff):
+    print("1. Cộng doanh số đơn mới  2. Xóa nhân viên nghỉ việc")
+    sub = input("Chọn thao tác: ").strip()
+    if sub not in ("1", "2"):
+        print("Lựa chọn không hợp lệ.")
+        return
+    code = input("Mã nhân viên: ")
+    try:
+        if sub == "1":
+            s = add_sales(staff, code, input("Doanh số cộng thêm (triệu): "))
+            print(f"Đã cập nhật: {format_staff(s)}")
+        else:
+            s = remove_staff(staff, code)
+            print(f"Đã xóa {s[0]} - {s[1]}. Còn {len(staff)} nhân viên.")
+    except ValueError as err:
+        print(f"Lỗi: {err}")
+
+
+def stats_menu(staff):
+    if not staff:
+        print(EMPTY)
+        return
+    print("1. Số nhân viên đạt KPI  2. Doanh số trung bình")
+    sub = input("Chọn thống kê: ").strip()
+    if sub == "1":
+        raw = input("Ngưỡng KPI (triệu): ")
+        try:
+            k = count_kpi(staff, raw)
+            print(f"Đạt KPI {raw.strip()} triệu: {k}/{len(staff)} nhân viên.")
+        except ValueError as err:
+            print(f"Lỗi: {err}")
+    elif sub == "2":
+        avg = f"{average_sales(staff):.1f}".replace(".", ",")
+        print(f"Doanh số trung bình: {avg} triệu.")
+    else:
+        print("Lựa chọn không hợp lệ.")
+
+
+def main():
+    staff = make_staff()
+    while True:
+        show_menu()
+        choice = input("Chọn chức năng (1-5): ").strip()
+        if choice == "1":
+            view_menu(staff)
+        elif choice == "2":
+            update_menu(staff)
+        elif choice == "3":
+            best, worst = best_and_worst(staff)
+            if best is None:
+                print(EMPTY)
+            else:
+                print(f"Cao nhất: {format_staff(best)}")
+                print(f"Thấp nhất: {format_staff(worst)}")
+        elif choice == "4":
+            stats_menu(staff)
+        elif choice == "5":
+            print("Đã chốt bảng doanh số. Tạm biệt!")
+            break
+        else:
+            print("Lựa chọn không hợp lệ, vui lòng nhập số từ 1 đến 5.")
+
+
+if __name__ == "__main__":
+    main()
